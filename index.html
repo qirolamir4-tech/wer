@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>EMI.X Mobile - Profil va Multiplayer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #0f0c1f, #1a1a2e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Press Start 2P', cursive;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Profil oynasi */
+        #profileContainer {
+            width: 1200px;
+            height: 700px;
+            background: rgba(0,0,0,0.9);
+            border-radius: 20px;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 50px rgba(255,215,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+        }
+
+        #profileContainer h1 {
+            color: #ffd700;
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #ffd700;
+        }
+
+        .profile-input {
+            margin: 15px;
+            width: 400px;
+        }
+
+        .profile-input label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .profile-input input, .profile-input textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .profile-input textarea {
+            height: 80px;
+            resize: none;
+        }
+
+        .profile-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            border: 2px solid #ffd700;
+            font-family: 'Press Start 2P', cursive;
+            transition: 0.3s;
+            margin: 10px;
+        }
+
+        .profile-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #ffd700;
+        }
+
+        #idDisplay {
+            font-size: 18px;
+            color: #ffd700;
+            margin: 10px;
+        }
+
+        #changeNameWarning {
+            color: #ff6666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Menu va o'yin oynalari (avvalgidek) */
+        #menuContainer, #gameContainer {
+            width: 1200px;
+            height: 700px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 20px;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 50px rgba(255,215,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+        }
+
+        #menuContainer h1 {
+            color: #ffd700;
+            font-size: 48px;
+            margin-bottom: 50px;
+            text-shadow: 0 0 20px #ffd700;
+        }
+
+        .menu-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            border: 2px solid #ffd700;
+            font-family: 'Press Start 2P', cursive;
+            transition: 0.3s;
+            min-width: 300px;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #ffd700;
+        }
+
+        .input-field {
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            text-align: center;
+            font-family: 'Press Start 2P', cursive;
+            margin: 10px;
+            width: 300px;
+        }
+
+        #roomIdDisplay {
+            font-size: 36px;
+            color: #ffd700;
+            margin: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+        }
+
+        #gameContainer {
+            display: none;
+            position: relative;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #16213e, #0f3460);
+            cursor: none;
+        }
+
+        #crosshair {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #ffd700;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: #ffd700;
+        }
+
+        #crosshair::before {
+            width: 20px;
+            height: 3px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #crosshair::after {
+            width: 3px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #ui {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffd700;
+            color: white;
+            z-index: 100;
+            font-size: 12px;
+        }
+
+        #heroInfo {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        #heroStats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-bar {
+            width: 200px;
+            height: 15px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ffd700;
+        }
+
+        .stat-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        #healthFill {
+            background: linear-gradient(90deg, #ff4444, #ff8888);
+        }
+
+        #manaFill {
+            background: linear-gradient(90deg, #4444ff, #8888ff);
+        }
+
+        #opponentInfo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,0,0,0.3);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ff0000;
+        }
+
+        #weaponInfo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255, 215, 0, 0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid #ffd700;
+        }
+
+        #skills {
+            display: flex;
+            gap: 10px;
+        }
+
+        .skill {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border: 2px solid #ffd700;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .skill:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #ffd700;
+        }
+
+        .skill-cooldown {
+            position: absolute;
+            bottom: -15px;
+            font-size: 8px;
+            color: #ffd700;
+        }
+
+        #scoreBoard {
+            display: flex;
+            gap: 30px;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .score-value {
+            font-size: 18px;
+            color: #ffd700;
+        }
+
+        #minimap {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #ffd700;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        #killFeed {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            max-height: 200px;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        .kill-message {
+            background: rgba(0, 0, 0, 0.7);
+            color: #ffd700;
+            padding: 8px 15px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 10px;
+            border-left: 3px solid #ffd700;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 100px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+            color: white;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #333;
+            border-radius: 5px;
+            border: 1px solid #ffd700;
+            margin: 2px;
+            color: #ffd700;
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            border: 4px solid #ffd700;
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 200;
+            min-width: 400px;
+        }
+
+        #gameOver h1 {
+            font-size: 36px;
+            margin-bottom: 30px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        #stats {
+            margin: 30px 0;
+            line-height: 2;
+        }
+
+        #restartBtn {
+            padding: 15px 40px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            border: 2px solid #ffd700;
+            margin-top: 20px;
+            font-family: 'Press Start 2P', cursive;
+            transition: 0.3s;
+        }
+
+        #restartBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #ffd700;
+        }
+
+        #damageIndicator {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        .damage-flash {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.3);
+            animation: flash 0.2s ease-out;
+        }
+
+        @keyframes flash {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        #targetingIndicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: red;
+            font-size: 24px;
+            display: none;
+            z-index: 150;
+            text-shadow: 0 0 10px red;
+        }
+
+        #connectionStatus {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ffd700;
+            font-size: 12px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ffd700;
+            z-index: 200;
+        }
+
+        #backToMenu {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.7);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 200;
+        }
+        #backToMenu:hover {
+            background: #ffd700;
+            color: black;
+        }
+    </style>
+    <!-- PeerJS for WebRTC -->
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+    <!-- PROFIL OYNASI -->
+    <div id="profileContainer">
+        <h1>EMI.X Mobile</h1>
+        <div class="profile-input">
+            <label>Ismingiz</label>
+            <input type="text" id="playerName" placeholder="Ismingizni kiriting" maxlength="20">
+        </div>
+        <div class="profile-input">
+            <label>Sizning ID (11 xonali son)</label>
+            <textarea id="playerID" readonly></textarea>
+        </div>
+        <div class="profile-input">
+            <label>Reyting (gʻalabalar)</label>
+            <input type="text" id="playerRating" readonly>
+        </div>
+        <div id="changeNameWarning"></div>
+        <button class="profile-btn" onclick="saveProfile()">Saqlash va davom etish</button>
+    </div>
+
+    <!-- ASOSIY MENYU (avvalgidek) -->
+    <div id="menuContainer" style="display: none;">
+        <h1>EMI.X Mobile</h1>
+        <button class="menu-btn" onclick="showSinglePlayer()">SINGLE PLAYER</button>
+        <button class="menu-btn" onclick="showMultiplayerMenu()">MULTIPLAYER 1VS1</button>
+    </div>
+
+    <div id="multiplayerMenu" style="display: none; width:1200px; height:700px; background:rgba(0,0,0,0.8); border-radius:20px; border:3px solid #ffd700; flex-direction:column; justify-content:center; align-items:center; color:white; position:relative;">
+        <h2 style="color:#ffd700; margin-bottom:40px;">MULTIPLAYER 1VS1</h2>
+        <button class="menu-btn" onclick="createRoom()">CREATE ROOM</button>
+        <div style="display:flex; flex-direction:column; align-items:center; margin:20px;">
+            <input type="text" id="joinRoomId" class="input-field" placeholder="ROOM ID">
+            <button class="menu-btn" style="padding:10px 20px; font-size:18px;" onclick="joinRoom()">JOIN ROOM</button>
+        </div>
+        <button class="menu-btn" style="padding:10px 20px; font-size:18px;" onclick="backToMainMenu()">BACK</button>
+        <div id="roomIdDisplay" style="display:none;"></div>
+    </div>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="crosshair"></div>
+        <div id="minimap">
+            <canvas id="minimapCanvas"></canvas>
+        </div>
+        <div id="killFeed"></div>
+        <div id="ui">
+            <div id="heroInfo">
+                <div style="font-size: 18px; color: #ffd700;">EMI.X</div>
+                <div id="heroStats">
+                    <div>
+                        <div style="margin-bottom: 3px;">❤️ HP</div>
+                        <div class="stat-bar">
+                            <div id="healthFill" class="stat-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="margin-bottom: 3px;">💙 MANA</div>
+                        <div class="stat-bar">
+                            <div id="manaFill" class="stat-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="opponentInfo" style="display:none;">
+                <div style="font-size: 14px; color: #ff0000;">OPPONENT</div>
+                <div class="stat-bar">
+                    <div id="opponentHealthFill" class="stat-fill" style="width:100%; background:#ff0000;"></div>
+                </div>
+            </div>
+            <div id="weaponInfo">
+                <span id="currentWeapon">🔫 PISTOL</span>
+                <span id="ammoCount">30/∞</span>
+            </div>
+            <div id="skills">
+                <div class="skill" onclick="useSkill(1)">
+                    Q
+                    <span class="skill-cooldown" id="skill1Cooldown"></span>
+                </div>
+                <div class="skill" onclick="useSkill(2)">
+                    W
+                    <span class="skill-cooldown" id="skill2Cooldown"></span>
+                </div>
+                <div class="skill" onclick="useSkill(3)">
+                    E
+                    <span class="skill-cooldown" id="skill3Cooldown"></span>
+                </div>
+                <div class="skill" onclick="useSkill(4)">
+                    R
+                    <span class="skill-cooldown" id="skill4Cooldown"></span>
+                </div>
+            </div>
+            <div id="scoreBoard">
+                <div class="score-item">
+                    <div>🎯 KILLS</div>
+                    <div class="score-value" id="killCount">0</div>
+                </div>
+                <div class="score-item">
+                    <div>💀 DEATHS</div>
+                    <div class="score-value" id="deathCount">0</div>
+                </div>
+                <div class="score-item">
+                    <div>💰 GOLD</div>
+                    <div class="score-value" id="gold">0</div>
+                </div>
+                <div class="score-item">
+                    <div>📊 LEVEL</div>
+                    <div class="score-value" id="level">1</div>
+                </div>
+            </div>
+        </div>
+        <div id="controls">
+            <div><span class="key">WASD</span> - Harakat</div>
+            <div><span class="key">MOUSE</span> - Nishonga olish</div>
+            <div><span class="key">LMB</span> - Otish</div>
+            <div><span class="key">R</span> - O'qni to'ldirish</div>
+            <div><span class="key">1-4</span> - Qurol tanlash</div>
+            <div><span class="key">Q/W/E/R</span> - Skilllar</div>
+            <div><span class="key">SHIFT</span> - Yugurish</div>
+        </div>
+        <div id="gameOver">
+            <h1 id="gameOverText">GAME OVER</h1>
+            <div id="stats"></div>
+            <button id="restartBtn" onclick="restartGame()">QAYTADAN BOSHLASH</button>
+        </div>
+        <div id="damageIndicator"></div>
+        <div id="targetingIndicator">🎯 TARGETING MODE</div>
+        <div id="connectionStatus"></div>
+        <div id="backToMenu" onclick="backToMainMenu()">← MENU</div>
+    </div>
+
+    <script>
+        // ================== PROFIL TIZIMI ==================
+        let player = {
+            name: '',
+            id: '',
+            rating: 0,
+            lastChanged: 0 // timestamp (ms)
+        };
+
+        // 11 xonali ID yaratish
+        function generateID() {
+            let id = '';
+            for (let i = 0; i < 11; i++) {
+                id += Math.floor(Math.random() * 10);
+            }
+            return id;
+        }
+
+        // localStorage dan yuklash
+        function loadProfile() {
+            const stored = localStorage.getItem('emix_player');
+            if (stored) {
+                player = JSON.parse(stored);
+                // ID mavjudligini tekshirish
+                if (!player.id || player.id.length !== 11) {
+                    player.id = generateID();
+                }
+                document.getElementById('playerName').value = player.name || '';
+                document.getElementById('playerID').value = player.id || '';
+                document.getElementById('playerRating').value = player.rating || 0;
+                checkNameChange();
+            } else {
+                // Yangi foydalanuvchi
+                player.id = generateID();
+                player.rating = 0;
+                player.lastChanged = Date.now();
+                document.getElementById('playerID').value = player.id;
+                document.getElementById('playerRating').value = 0;
+                document.getElementById('changeNameWarning').innerText = 'Ismni hohlagan vaqtda oʻzgartirish mumkin';
+            }
+        }
+
+        // Ism o'zgartirishni tekshirish (14 kun)
+        function checkNameChange() {
+            const now = Date.now();
+            const daysPassed = (now - player.lastChanged) / (1000 * 60 * 60 * 24);
+            if (daysPassed >= 14) {
+                document.getElementById('changeNameWarning').innerText = 'Ismni oʻzgartirish mumkin';
+            } else {
+                const remaining = Math.ceil(14 - daysPassed);
+                document.getElementById('changeNameWarning').innerText = `Ismni ${remaining} kundan keyin oʻzgartirish mumkin`;
+            }
+        }
+
+        // Profilni saqlash va asosiy menyuga o'tish
+        function saveProfile() {
+            const newName = document.getElementById('playerName').value.trim();
+            if (!newName) {
+                alert('Iltimos, ismingizni kiriting');
+                return;
+            }
+            const now = Date.now();
+            const daysPassed = (now - player.lastChanged) / (1000 * 60 * 60 * 24);
+            // Agar ism o'zgargan bo'lsa va 14 kun o'tmagan bo'lsa, ruxsat berilmaydi
+            if (player.name && player.name !== newName && daysPassed < 14) {
+                alert(`Ismni o'zgartirish uchun hali ${Math.ceil(14 - daysPassed)} kun bor.`);
+                return;
+            }
+            player.name = newName;
+            player.lastChanged = now; // oxirgi o'zgartirilgan vaqt
+            localStorage.setItem('emix_player', JSON.stringify(player));
+            // Profilni yashirib, asosiy menyuni ko'rsatish
+            document.getElementById('profileContainer').style.display = 'none';
+            document.getElementById('menuContainer').style.display = 'flex';
+        }
+
+        // Profilni yuklash (sahifa yuklanganda)
+        loadProfile();
+
+        // ================== GLOBAL VARIABLES (multiplayer qismi) ==================
+        let gameMode = 'single'; // 'single' or 'multi'
+        let peer = null;
+        let conn = null;
+        let myPeerId = null;
+        let remotePeerId = null;
+        let isHost = false;
+        let connected = false;
+
+        // Targeting mode for bomb (R skill)
+        let targetingMode = false;
+        let targetX = 0, targetY = 0;
+
+        // Game elements
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const minimapCanvas = document.getElementById('minimapCanvas');
+        const minimapCtx = minimapCanvas.getContext('2d');
+        const crosshair = document.getElementById('crosshair');
+        const killFeed = document.getElementById('killFeed');
+
+        canvas.width = 1200;
+        canvas.height = 700;
+        minimapCanvas.width = 250;
+        minimapCanvas.height = 180;
+
+        // O'yin holati
+        let gameRunning = true;
+        let frameCount = 0;
+        let kills = 0;
+        let deaths = 0;
+        let gold = 0;
+        let level = 1;
+        let experience = 0;
+        let expToNextLevel = 100;
+
+        // Qurol tizimi
+        const weapons = {
+            pistol: { name: '🔫 PISTOL', damage: 25, fireRate: 10, spread: 0.02, ammo: 30, maxAmmo: 30, reloadTime: 60, bulletSpeed: 15, bulletSize: 3, color: '#ffd700' },
+            shotgun: { name: '🔫 SHOTGUN', damage: 15, fireRate: 30, spread: 0.1, pellets: 5, ammo: 8, maxAmmo: 8, reloadTime: 90, bulletSpeed: 12, bulletSize: 4, color: '#ff8800' },
+            rifle: { name: '🔫 RIFLE', damage: 35, fireRate: 5, spread: 0.01, ammo: 50, maxAmmo: 50, reloadTime: 40, bulletSpeed: 20, bulletSize: 2, color: '#00ff00' },
+            sniper: { name: '🔫 SNIPER', damage: 100, fireRate: 60, spread: 0, ammo: 5, maxAmmo: 5, reloadTime: 120, bulletSpeed: 30, bulletSize: 5, color: '#ff00ff', scope: true }
+        };
+
+        let currentWeapon = 'pistol';
+        let currentAmmo = weapons.pistol.ammo;
+        let isReloading = false;
+        let reloadTimer = 0;
+        let fireTimer = 0;
+
+        // O'qlar
+        let bullets = [];
+
+        // Partikullar
+        let particles = [];
+
+        // Qahramon (EMI.X)
+        const hero = {
+            x: 600, y: 350, width: 40, height: 40, speed: 3, sprintSpeed: 5, isSprinting: false,
+            health: 200, maxHealth: 200, mana: 150, maxMana: 150, shield: 0, shieldDuration: 0
+        };
+
+        // Raqib (multiplayer uchun)
+        let opponent = {
+            x: 600, y: 350, width: 40, height: 40, health: 200, maxHealth: 200, mana: 150, maxMana: 150, shield: 0
+        };
+
+        // Dushmanlar (single player uchun)
+        let enemies = [];
+
+        // Skilllar
+        const skills = {
+            q: { cooldown: 0, maxCooldown: 60, damage: 40, range: 200 },
+            w: { cooldown: 0, maxCooldown: 90, shield: 50, duration: 180 },
+            e: { cooldown: 0, maxCooldown: 120, range: 250 },
+            r: { cooldown: 0, maxCooldown: 300, damage: 150, range: 200 } // Bomb damage increased
+        };
+
+        // Mouse pozitsiyasi
+        let mouseX = 0, mouseY = 0;
+
+        // Klaviatura
+        const keys = {};
+
+        // ================== MENU FUNCTIONS ==================
+        function showSinglePlayer() {
+            gameMode = 'single';
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('multiplayerMenu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('opponentInfo').style.display = 'none';
+            resetGame();
+            // Create initial enemies for single player
+            for (let i = 0; i < 3; i++) createEnemy();
+        }
+
+        function showMultiplayerMenu() {
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('multiplayerMenu').style.display = 'flex';
+        }
+
+        function backToMainMenu() {
+            if (peer) peer.destroy();
+            conn = null;
+            connected = false;
+            gameMode = 'single';
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('multiplayerMenu').style.display = 'none';
+            document.getElementById('menuContainer').style.display = 'flex';
+            document.getElementById('connectionStatus').innerText = '';
+        }
+
+        function createRoom() {
+            peer = new Peer();
+            peer.on('open', (id) => {
+                myPeerId = id;
+                document.getElementById('roomIdDisplay').style.display = 'block';
+                document.getElementById('roomIdDisplay').innerText = `ROOM ID: ${id}`;
+                document.getElementById('connectionStatus').innerText = `Waiting for opponent... ID: ${id}`;
+                isHost = true;
+            });
+            peer.on('connection', (connection) => {
+                conn = connection;
+                conn.on('open', () => {
+                    connected = true;
+                    document.getElementById('connectionStatus').innerText = 'Opponent connected!';
+                    startMultiplayerGame();
+                });
+                conn.on('data', handleData);
+            });
+        }
+
+        function joinRoom() {
+            const roomId = document.getElementById('joinRoomId').value.trim();
+            if (!roomId) return;
+            peer = new Peer();
+            peer.on('open', (id) => {
+                myPeerId = id;
+                conn = peer.connect(roomId);
+                conn.on('open', () => {
+                    connected = true;
+                    document.getElementById('connectionStatus').innerText = 'Connected!';
+                    isHost = false;
+                    startMultiplayerGame();
+                });
+                conn.on('data', handleData);
+            });
+        }
+
+        function startMultiplayerGame() {
+            gameMode = 'multi';
+            document.getElementById('multiplayerMenu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('opponentInfo').style.display = 'flex';
+            resetGame();
+            // Set initial positions for both players
+            if (isHost) {
+                hero.x = 300; hero.y = 350;
+                opponent.x = 900; opponent.y = 350;
+            } else {
+                hero.x = 900; hero.y = 350;
+                opponent.x = 300; opponent.y = 350;
+            }
+            // Hide single player enemies
+            enemies = [];
+        }
+
+        function handleData(data) {
+            if (data.type === 'state') {
+                // Update opponent state
+                opponent.x = data.x;
+                opponent.y = data.y;
+                opponent.health = data.health;
+                opponent.maxHealth = data.maxHealth;
+                opponent.mana = data.mana;
+                opponent.shield = data.shield;
+            } else if (data.type === 'hit') {
+                // Opponent hit us
+                hero.health -= data.damage;
+                showDamage();
+                if (hero.health <= 0) {
+                    hero.health = 0;
+                    gameOver('You lost!');
+                }
+            } else if (data.type === 'skill') {
+                // Opponent used skill, we can show effect
+                if (data.skill === 'r') {
+                    // Show explosion at target
+                    createExplosion(data.x, data.y, 200);
+                }
+            }
+        }
+
+        function sendState() {
+            if (!connected || !conn) return;
+            conn.send({
+                type: 'state',
+                x: hero.x,
+                y: hero.y,
+                health: hero.health,
+                maxHealth: hero.maxHealth,
+                mana: hero.mana,
+                shield: hero.shield
+            });
+        }
+
+        // ================== GAME FUNCTIONS ==================
+        function resetGame() {
+            hero.health = hero.maxHealth;
+            hero.mana = hero.maxMana;
+            hero.shield = 0;
+            kills = 0;
+            deaths = 0;
+            gold = 0;
+            level = 1;
+            experience = 0;
+            enemies = [];
+            bullets = [];
+            particles = [];
+            currentWeapon = 'pistol';
+            currentAmmo = weapons.pistol.ammo;
+            isReloading = false;
+            targetingMode = false;
+            document.getElementById('gameOver').style.display = 'none';
+            updateUI();
+        }
+
+        function switchWeapon(weapon) {
+            if (weapons[weapon] && weapon !== currentWeapon) {
+                currentWeapon = weapon;
+                currentAmmo = weapons[weapon].ammo;
+                document.getElementById('currentWeapon').textContent = weapons[weapon].name;
+                document.getElementById('ammoCount').textContent = `${currentAmmo}/${weapons[weapon].maxAmmo}`;
+            }
+        }
+
+        function reload() {
+            if (!isReloading && currentAmmo < weapons[currentWeapon].maxAmmo) {
+                isReloading = true;
+                reloadTimer = weapons[currentWeapon].reloadTime;
+            }
+        }
+
+        function shoot() {
+            if (isReloading || fireTimer > 0 || currentAmmo <= 0 || !gameRunning) return;
+
+            const weapon = weapons[currentWeapon];
+            
+            if (currentWeapon === 'shotgun') {
+                for (let i = 0; i < weapon.pellets; i++) {
+                    createBullet(weapon, true);
+                }
+            } else {
+                createBullet(weapon);
+            }
+
+            currentAmmo--;
+            fireTimer = weapon.fireRate;
+            
+            document.getElementById('ammoCount').textContent = `${currentAmmo}/${weapon.maxAmmo}`;
+
+            if (currentAmmo <= 0) reload();
+        }
+
+        function createBullet(weapon, isShotgunPellet = false) {
+            const angle = Math.atan2(mouseY - (hero.y + hero.height/2), mouseX - (hero.x + hero.width/2));
+            let spread = weapon.spread;
+            
+            if (isShotgunPellet) {
+                spread = (Math.random() - 0.5) * 0.3;
+            } else if (spread > 0) {
+                spread = (Math.random() - 0.5) * spread;
+            }
+
+            bullets.push({
+                x: hero.x + hero.width / 2,
+                y: hero.y + hero.height / 2,
+                vx: Math.cos(angle + spread) * weapon.bulletSpeed,
+                vy: Math.sin(angle + spread) * weapon.bulletSpeed,
+                damage: weapon.damage,
+                size: weapon.bulletSize,
+                color: weapon.color,
+                distance: 0,
+                maxDistance: 800,
+                isFromHero: true
+            });
+        }
+
+        function useSkill(skillNumber) {
+            if (!gameRunning) return;
+
+            switch(skillNumber) {
+                case 1: // Q
+                    if (skills.q.cooldown <= 0 && hero.mana >= 30) {
+                        hero.mana -= 30;
+                        createExplosion(hero.x + hero.width/2, hero.y + hero.height/2, skills.q.range);
+                        if (gameMode === 'multi') {
+                            // Check hit on opponent
+                            const dist = Math.hypot(hero.x - opponent.x, hero.y - opponent.y);
+                            if (dist < skills.q.range) {
+                                opponent.health -= skills.q.damage;
+                                if (conn) conn.send({ type: 'hit', damage: skills.q.damage });
+                            }
+                        } else {
+                            enemies.forEach(enemy => {
+                                const distance = Math.hypot(hero.x - enemy.x, hero.y - enemy.y);
+                                if (distance < skills.q.range) {
+                                    enemy.health -= skills.q.damage;
+                                    addKillMessage('💥 Skill Q', 'EMI.X', enemy.type);
+                                }
+                            });
+                        }
+                        skills.q.cooldown = skills.q.maxCooldown;
+                    }
+                    break;
+                case 2: // W
+                    if (skills.w.cooldown <= 0 && hero.mana >= 40) {
+                        hero.mana -= 40;
+                        hero.shield = skills.w.shield;
+                        hero.shieldDuration = skills.w.duration;
+                        skills.w.cooldown = skills.w.maxCooldown;
+                        for (let i = 0; i < 20; i++) {
+                            particles.push({ x: hero.x + hero.width/2, y: hero.y + hero.height/2, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, life: 30, color: '#00ffff' });
+                        }
+                    }
+                    break;
+                case 3: // E
+                    if (skills.e.cooldown <= 0 && hero.mana >= 35) {
+                        hero.mana -= 35;
+                        const angle = Math.atan2(mouseY - hero.y, mouseX - hero.x);
+                        hero.x += Math.cos(angle) * 200;
+                        hero.y += Math.sin(angle) * 200;
+                        hero.x = Math.max(20, Math.min(canvas.width - hero.width - 20, hero.x));
+                        hero.y = Math.max(20, Math.min(canvas.height - hero.height - 20, hero.y));
+                        skills.e.cooldown = skills.e.maxCooldown;
+                        for (let i = 0; i < 30; i++) {
+                            particles.push({ x: hero.x, y: hero.y, vx: Math.cos(angle)*5 + (Math.random()-0.5)*3, vy: Math.sin(angle)*5 + (Math.random()-0.5)*3, life: 20, color: '#ffff00' });
+                        }
+                    }
+                    break;
+                case 4: // R - Bomb targeting
+                    if (skills.r.cooldown <= 0 && hero.mana >= 80) {
+                        if (!targetingMode) {
+                            targetingMode = true;
+                            targetX = mouseX;
+                            targetY = mouseY;
+                            addKillMessage('🎯 Targeting mode', 'EMI.X', 'Joyni tanlang va yana R bosing');
+                        } else {
+                            // Use bomb at target
+                            hero.mana -= 80;
+                            createExplosion(targetX, targetY, skills.r.range);
+                            if (gameMode === 'multi') {
+                                const dist = Math.hypot(targetX - opponent.x, targetY - opponent.y);
+                                if (dist < skills.r.range) {
+                                    opponent.health -= skills.r.damage;
+                                    if (conn) conn.send({ type: 'hit', damage: skills.r.damage });
+                                }
+                                if (conn) conn.send({ type: 'skill', skill: 'r', x: targetX, y: targetY });
+                            } else {
+                                enemies.forEach(enemy => {
+                                    const distance = Math.hypot(targetX - enemy.x, targetY - enemy.y);
+                                    if (distance < skills.r.range) {
+                                        enemy.health -= skills.r.damage;
+                                        addKillMessage('💣 BOMB', 'EMI.X', enemy.type);
+                                    }
+                                });
+                            }
+                            skills.r.cooldown = skills.r.maxCooldown;
+                            targetingMode = false;
+                        }
+                    }
+                    break;
+            }
+            updateUI();
+        }
+
+        function createExplosion(x, y, range) {
+            for (let i = 0; i < 30; i++) {
+                particles.push({ x, y, vx: (Math.random()-0.5)*8, vy: (Math.random()-0.5)*8, life: 40, color: `hsl(${Math.random()*60},100%,50%)` });
+            }
+        }
+
+        function moveHero() {
+            if (!gameRunning) return;
+            let speed = hero.isSprinting ? hero.sprintSpeed : hero.speed;
+            let dx = 0, dy = 0;
+            if (keys['w']) dy = -speed;
+            if (keys['s']) dy = speed;
+            if (keys['a']) dx = -speed;
+            if (keys['d']) dx = speed;
+            if (dx !== 0 || dy !== 0) {
+                const length = Math.sqrt(dx*dx + dy*dy);
+                dx = (dx/length)*speed;
+                dy = (dy/length)*speed;
+            }
+            let newX = hero.x + dx;
+            let newY = hero.y + dy;
+            if (newX >= 20 && newX <= canvas.width - hero.width - 20) hero.x = newX;
+            if (newY >= 20 && newY <= canvas.height - hero.height - 20) hero.y = newY;
+            if (hero.isSprinting && (dx!==0||dy!==0) && frameCount%5===0) {
+                particles.push({ x: hero.x+hero.width/2, y: hero.y+hero.height, vx: -dx*0.5, vy: -dy*0.5, life:10, color:'#888888' });
+            }
+            if (hero.mana < hero.maxMana) hero.mana = Math.min(hero.maxMana, hero.mana + 0.1);
+        }
+
+        function updateBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const bullet = bullets[i];
+                bullet.x += bullet.vx;
+                bullet.y += bullet.vy;
+                bullet.distance += Math.hypot(bullet.vx, bullet.vy);
+                if (bullet.x < 0 || bullet.x > canvas.width || bullet.y < 0 || bullet.y > canvas.height || bullet.distance > bullet.maxDistance) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+                // Hit detection
+                if (bullet.isFromHero) {
+                    if (gameMode === 'multi') {
+                        // Check hit on opponent
+                        if (bullet.x > opponent.x && bullet.x < opponent.x + opponent.width &&
+                            bullet.y > opponent.y && bullet.y < opponent.y + opponent.height) {
+                            opponent.health -= bullet.damage;
+                            for (let k=0;k<5;k++) particles.push({ x:bullet.x, y:bullet.y, vx:(Math.random()-0.5)*3, vy:(Math.random()-0.5)*3, life:20, color:'#ff0000' });
+                            if (conn) conn.send({ type: 'hit', damage: bullet.damage });
+                            bullets.splice(i, 1);
+                            if (opponent.health <= 0) {
+                                kills++;
+                                addKillMessage(weapons[currentWeapon].name, 'EMI.X', 'Opponent');
+                                // Multiplayerda g'alaba bo'lsa, reytingni oshirish
+                                player.rating += 1;
+                                localStorage.setItem('emix_player', JSON.stringify(player));
+                                gameOver('You win!');
+                            }
+                            continue;
+                        }
+                    } else {
+                        // Single player: hit enemies
+                        for (let j = enemies.length - 1; j >= 0; j--) {
+                            const enemy = enemies[j];
+                            if (bullet.x > enemy.x && bullet.x < enemy.x + enemy.width &&
+                                bullet.y > enemy.y && bullet.y < enemy.y + enemy.height) {
+                                enemy.health -= bullet.damage;
+                                for (let k=0;k<5;k++) particles.push({ x:bullet.x, y:bullet.y, vx:(Math.random()-0.5)*3, vy:(Math.random()-0.5)*3, life:20, color:'#ff0000' });
+                                if (enemy.health <= 0) {
+                                    kills++; gold += 50; experience += 20;
+                                    addKillMessage(weapons[currentWeapon].name, 'EMI.X', enemy.type);
+                                    enemies.splice(j, 1);
+                                    if (experience >= expToNextLevel) levelUp();
+                                }
+                                bullets.splice(i, 1);
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    // Enemy bullet hit hero
+                    if (gameMode === 'single' || gameMode === 'multi') {
+                        if (bullet.x > hero.x && bullet.x < hero.x + hero.width &&
+                            bullet.y > hero.y && bullet.y < hero.y + hero.height) {
+                            if (hero.shield > 0) hero.shield -= bullet.damage;
+                            else hero.health -= bullet.damage;
+                            showDamage();
+                            bullets.splice(i, 1);
+                            if (hero.health <= 0) {
+                                hero.health = 0;
+                                if (gameMode === 'multi') gameOver('You lost!');
+                                else heroDie();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function updateEnemies() {
+            if (gameMode !== 'single') return;
+            // Single player enemy logic (simplified from original)
+            enemies.forEach(enemy => {
+                const dx = hero.x - enemy.x;
+                const dy = hero.y - enemy.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 100) {
+                    enemy.x += (dx/dist) * enemy.speed;
+                    enemy.y += (dy/dist) * enemy.speed;
+                }
+                if (enemy.canShoot && frameCount % enemy.fireRate === 0 && dist < 400) {
+                    const angle = Math.atan2(hero.y - enemy.y, hero.x - enemy.x);
+                    bullets.push({
+                        x: enemy.x+enemy.width/2, y: enemy.y+enemy.height/2,
+                        vx: Math.cos(angle)*5, vy: Math.sin(angle)*5,
+                        damage: enemy.bulletDamage || 10, size:3, color:'#ff0000', isEnemyBullet:true
+                    });
+                }
+                if (dist < 50) {
+                    if (hero.shield > 0) hero.shield -= enemy.attackDamage;
+                    else hero.health -= enemy.attackDamage;
+                    showDamage();
+                    if (hero.health <= 0) heroDie();
+                }
+            });
+            // Spawn enemies
+            if (enemies.length < 5 && Math.random() < 0.02) createEnemy();
+        }
+
+        function createEnemy() {
+            // Simplified enemy creation
+            const side = Math.floor(Math.random()*4);
+            let x,y;
+            switch(side) {
+                case 0: x=50; y=Math.random()*canvas.height; break;
+                case 1: x=canvas.width-50; y=Math.random()*canvas.height; break;
+                case 2: x=Math.random()*canvas.width; y=50; break;
+                case 3: x=Math.random()*canvas.width; y=canvas.height-50; break;
+            }
+            enemies.push({
+                x, y, width:35, height:35,
+                health: 50 + level*15, maxHealth:50+level*15,
+                speed:1.5, attackDamage:8+level, canShoot:Math.random()<0.3,
+                fireRate:30, bulletDamage:5+level, type:'normal', color:'#ff4444'
+            });
+        }
+
+        function levelUp() {
+            level++; experience = 0; expToNextLevel = Math.floor(expToNextLevel*1.5);
+            hero.maxHealth += 25; hero.health = hero.maxHealth;
+            hero.maxMana += 15; hero.mana = hero.maxMana;
+            addKillMessage('🎉 LEVEL UP!', 'EMI.X', `Level ${level}`);
+        }
+
+        function heroDie() {
+            deaths++;
+            hero.health = hero.maxHealth;
+            hero.x = 600; hero.y = 350;
+            gold = Math.floor(gold*0.7);
+            showDamage();
+            if (deaths >= 5) gameOver('YUTQAZDINGIZ!');
+            updateUI();
+        }
+
+        function gameOver(message) {
+            gameRunning = false;
+            document.getElementById('gameOver').style.display = 'block';
+            document.getElementById('gameOverText').textContent = message;
+            document.getElementById('stats').innerHTML = `KILLS: ${kills}<br>DEATHS: ${deaths}<br>LEVEL: ${level}<br>GOLD: ${gold}`;
+        }
+
+        function restartGame() {
+            if (gameMode === 'single') {
+                resetGame();
+                for (let i=0; i<3; i++) createEnemy();
+                gameRunning = true;
+            } else if (gameMode === 'multi') {
+                // In multiplayer, restarting just resets local? Better to go back to menu
+                backToMainMenu();
+            }
+        }
+
+        function showDamage() {
+            const indicator = document.getElementById('damageIndicator');
+            const flash = document.createElement('div');
+            flash.className = 'damage-flash';
+            indicator.appendChild(flash);
+            setTimeout(() => flash.remove(), 200);
+        }
+
+        function addKillMessage(weapon, killer, target) {
+            const msg = document.createElement('div');
+            msg.className = 'kill-message';
+            msg.innerHTML = `${weapon} | ${killer} → ${target}`;
+            killFeed.appendChild(msg);
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        function updateUI() {
+            document.getElementById('healthFill').style.width = (hero.health/hero.maxHealth)*100 + '%';
+            document.getElementById('manaFill').style.width = (hero.mana/hero.maxMana)*100 + '%';
+            document.getElementById('killCount').textContent = kills;
+            document.getElementById('deathCount').textContent = deaths;
+            document.getElementById('gold').textContent = gold;
+            document.getElementById('level').textContent = level;
+            document.getElementById('ammoCount').textContent = `${currentAmmo}/${weapons[currentWeapon].maxAmmo}`;
+            document.getElementById('skill1Cooldown').textContent = skills.q.cooldown>0 ? skills.q.cooldown : '';
+            document.getElementById('skill2Cooldown').textContent = skills.w.cooldown>0 ? skills.w.cooldown : '';
+            document.getElementById('skill3Cooldown').textContent = skills.e.cooldown>0 ? skills.e.cooldown : '';
+            document.getElementById('skill4Cooldown').textContent = skills.r.cooldown>0 ? skills.r.cooldown : '';
+
+            if (gameMode === 'multi') {
+                document.getElementById('opponentHealthFill').style.width = (opponent.health/opponent.maxHealth)*100 + '%';
+            }
+        }
+
+        function updateTimers() {
+            if (skills.q.cooldown > 0) skills.q.cooldown--;
+            if (skills.w.cooldown > 0) skills.w.cooldown--;
+            if (skills.e.cooldown > 0) skills.e.cooldown--;
+            if (skills.r.cooldown > 0) skills.r.cooldown--;
+            if (hero.shieldDuration > 0) {
+                hero.shieldDuration--;
+                if (hero.shieldDuration <= 0) hero.shield = 0;
+            }
+            if (isReloading) {
+                reloadTimer--;
+                if (reloadTimer <= 0) {
+                    currentAmmo = weapons[currentWeapon].maxAmmo;
+                    isReloading = false;
+                    document.getElementById('ammoCount').textContent = `${currentAmmo}/${weapons[currentWeapon].maxAmmo}`;
+                }
+            }
+            if (fireTimer > 0) fireTimer--;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Grid
+            ctx.strokeStyle = 'rgba(255,215,0,0.1)';
+            for (let i=0; i<canvas.width; i+=50) {
+                ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
+            }
+            for (let i=0; i<canvas.height; i+=50) {
+                ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(canvas.width,i); ctx.stroke();
+            }
+
+            // Draw enemies (single)
+            if (gameMode === 'single') {
+                enemies.forEach(e => {
+                    ctx.fillStyle = e.color; ctx.fillRect(e.x, e.y, e.width, e.height);
+                    ctx.fillStyle = '#00ff00'; ctx.fillRect(e.x, e.y-10, (e.health/e.maxHealth)*e.width, 5);
+                });
+            }
+
+            // Draw opponent (multi)
+            if (gameMode === 'multi') {
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(opponent.x, opponent.y, opponent.width, opponent.height);
+                // Opponent shield
+                if (opponent.shield > 0) {
+                    ctx.strokeStyle = '#00ffff'; ctx.lineWidth=3; ctx.strokeRect(opponent.x-5, opponent.y-5, opponent.width+10, opponent.height+10);
+                }
+                // Opponent face
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(opponent.x+10, opponent.y+15, 5, 0, 2*Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(opponent.x+30, opponent.y+15, 5, 0, 2*Math.PI); ctx.fill();
+                ctx.fillStyle = 'black';
+                ctx.beginPath(); ctx.arc(opponent.x+8, opponent.y+13, 2, 0, 2*Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(opponent.x+28, opponent.y+13, 2, 0, 2*Math.PI); ctx.fill();
+            }
+
+            // Draw hero
+            ctx.fillStyle = hero.shield>0 ? '#ffff00' : '#00ff00';
+            ctx.fillRect(hero.x, hero.y, hero.width, hero.height);
+            if (hero.shield > 0) {
+                ctx.strokeStyle = '#00ffff'; ctx.lineWidth=3; ctx.strokeRect(hero.x-5, hero.y-5, hero.width+10, hero.height+10);
+            }
+            // Hero face
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(hero.x+10, hero.y+15, 5, 0, 2*Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(hero.x+30, hero.y+15, 5, 0, 2*Math.PI); ctx.fill();
+            ctx.fillStyle = 'black';
+            ctx.beginPath(); ctx.arc(hero.x+8, hero.y+13, 2, 0, 2*Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(hero.x+28, hero.y+13, 2, 0, 2*Math.PI); ctx.fill();
+
+            // Draw bullets
+            bullets.forEach(b => {
+                ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, 2*Math.PI); ctx.fill();
+            });
+
+            // Draw particles
+            particles.forEach(p => {
+                ctx.fillStyle = p.color; ctx.globalAlpha = p.life/30; ctx.fillRect(p.x, p.y, 4, 4);
+            });
+            ctx.globalAlpha = 1;
+
+            // Targeting mode indicator
+            if (targetingMode) {
+                ctx.strokeStyle = '#ff0000'; ctx.lineWidth = 3; ctx.setLineDash([10,10]);
+                ctx.beginPath(); ctx.arc(targetX, targetY, 50, 0, 2*Math.PI); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(255,0,0,0.3)'; ctx.fill();
+                document.getElementById('targetingIndicator').style.display = 'block';
+            } else {
+                document.getElementById('targetingIndicator').style.display = 'none';
+            }
+
+            // Minimap
+            minimapCtx.clearRect(0,0,250,180);
+            minimapCtx.fillStyle = '#0f3460'; minimapCtx.fillRect(0,0,250,180);
+            minimapCtx.fillStyle = '#00ff00';
+            minimapCtx.fillRect((hero.x/canvas.width)*250-3, (hero.y/canvas.height)*180-3, 6, 6);
+            if (gameMode === 'multi') {
+                minimapCtx.fillStyle = '#ff0000';
+                minimapCtx.fillRect((opponent.x/canvas.width)*250-3, (opponent.y/canvas.height)*180-3, 6, 6);
+            }
+            if (gameMode === 'single') {
+                enemies.forEach(e => {
+                    minimapCtx.fillStyle = '#ff0000';
+                    minimapCtx.fillRect((e.x/canvas.width)*250-2, (e.y/canvas.height)*180-2, 4, 4);
+                });
+            }
+        }
+
+        // ================== EVENT LISTENERS ==================
+        document.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+            crosshair.style.left = mouseX + 'px';
+            crosshair.style.top = mouseY + 'px';
+            if (targetingMode) {
+                targetX = mouseX;
+                targetY = mouseY;
+            }
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0 && gameRunning) shoot();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === '1') switchWeapon('pistol');
+            if (e.key === '2') switchWeapon('shotgun');
+            if (e.key === '3') switchWeapon('rifle');
+            if (e.key === '4') switchWeapon('sniper');
+            if (e.key.toLowerCase() === 'r') {
+                if (!e.ctrlKey) {
+                    // R for reload or bomb targeting? We'll use R for reload only if not in targeting mode
+                    if (targetingMode) {
+                        useSkill(4); // confirm bomb
+                    } else {
+                        reload();
+                    }
+                }
+            }
+            if (e.key.toLowerCase() === 'q') useSkill(1);
+            if (e.key.toLowerCase() === 'w') useSkill(2);
+            if (e.key.toLowerCase() === 'e') useSkill(3);
+            if (e.key === 'Shift') hero.isSprinting = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+            if (e.key === 'Shift') hero.isSprinting = false;
+        });
+
+        // Game loop
+        function gameLoop() {
+            if (gameRunning) {
+                moveHero();
+                updateBullets();
+                if (gameMode === 'single') updateEnemies();
+                updateParticles();
+                updateTimers();
+                updateUI();
+                draw();
+                if (gameMode === 'multi' && connected) {
+                    sendState();
+                }
+            }
+            frameCount++;
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateParticles() {
+            for (let i = particles.length-1; i>=0; i--) {
+                particles[i].x += particles[i].vx;
+                particles[i].y += particles[i].vy;
+                particles[i].life--;
+                if (particles[i].life <= 0) particles.splice(i,1);
+            }
+        }
+
+        // Start game loop
+        gameLoop();
+    </script>
+</body>
+</html>
